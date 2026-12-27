@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Agent Desk</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/xterm.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"><link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" defer></script>
+<header class="ide-top">
+  <div class="brand"><img src="logo.svg" alt="Agent Desk" class="brand-logo"><h1>Agent Desk</h1></div>
+  <nav id="tabs"></nav>
+  <div class="top-tools" id="tools"></div>
+</header>
+<div class="workspace">
+  <div class="rail" id="rail">
+    <button id="rail-agents" title="Ẩn hoặc hiện danh sách Agent"><i class="fa-solid fa-terminal" aria-hidden="true"></i></button>
+    <button id="rail-files" title="Ẩn hoặc hiện khung Tệp"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></button>
+    <button id="rail-web" title="Ẩn hoặc hiện Trình duyệt Web"><i class="fa-solid fa-globe" aria-hidden="true"></i></button>
+    <button id="rail-new" title="Mở terminal mới"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+    <button id="rail-flow" title="Giao việc tự động"><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i></button>
+    <button id="rail-remote" title="Điều khiển từ xa qua Telegram"><i class="fa-brands fa-telegram" aria-hidden="true"></i></button>
+  </div>
+  <aside>
+    <div class="aside-head">
+      <span id="agent-count">AGENTS</span>
+      <div class="aside-picks"><button id="all" title="Chọn tất cả">Tất cả</button><button id="none" title="Bỏ chọn">Bỏ</button></div>
+    </div>
+    <button class="go" id="new" title="Mở terminal mới"><i class="fa-solid fa-plus" aria-hidden="true"></i> Mới</button>
+    <div id="list"></div>
+  </aside>
+  <div class="splitter" id="side-resizer" role="separator" aria-orientation="vertical" tabindex="0" title="Kéo để chỉnh độ rộng cột trái • Nhấp đúp để đặt lại"></div>
+  <div class="right">
+    <main></main>
+    <div class="composer">
+      <div id="quick-agents"></div>
+      <div id="sug"></div>
+      <div id="atts"></div>
+      <div class="composer-box">
+        <textarea id="msg" rows="2" placeholder="Gõ @ để chọn agent, Enter để gửi..."></textarea>
+        <div class="composer-actions">
+          <button id="clip" title="Gắn tệp hoặc ảnh (Ctrl+V)"><i class="fa-solid fa-paperclip" aria-hidden="true"></i></button>
+          <button class="go" id="send" title="Gửi lệnh (Enter)"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <span id="to" hidden></span>
+    </div>
+  </div>
+  <div class="splitter" id="files-resizer" role="separator" aria-orientation="vertical" tabindex="0" title="Kéo để chỉnh độ rộng khung bên phải • Nhấp đúp để đặt lại" hidden></div>
+  <div id="files" hidden>
+    <div class="files-head">
+      <div class="files-title-row"><i class="fa-regular fa-file-code files-ico" aria-hidden="true"></i><b id="fname">Chưa mở tệp</b><span id="flang" class="flang" hidden></span></div>
+      <div class="files-actions"><button id="fopen" title="Mở thư mục / tệp"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></button><button id="fdiff" title="Xem thay đổi code (Diff)"><i class="fa-solid fa-code-compare" aria-hidden="true"></i></button><button id="fadd" title="Đính kèm tệp vào chat"><i class="fa-solid fa-paperclip" aria-hidden="true"></i></button><button id="fsave" title="Lưu tệp (Ctrl+S)"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i></button></div>
+    </div>
+    <div id="tree"></div>
+    <div id="code-wrap">
+      <div id="code-gutter" aria-hidden="true">1</div>
+      <div id="code-stage">
+        <pre id="code-hl" aria-hidden="true"><code id="code-hl-inner"></code></pre>
+        <textarea id="code" spellcheck="false" wrap="off" placeholder="Chọn một tệp ở trên để xem hoặc chỉnh sửa..."></textarea>
+      </div>
+    </div>
+    <div id="diff-view" hidden><div id="diff-bar"></div><div id="diff-lines"></div></div>
+  </div>
+  <div class="splitter" id="web-resizer" role="separator" aria-orientation="vertical" tabindex="0" title="Kéo để chỉnh độ rộng khung trình duyệt • Nhấp đúp để đặt lại" hidden></div>
+  <div id="web" hidden>
+    <div class="web-tabs-bar"><div id="web-tabs"></div><button id="wtab-add" class="wbtab-add" title="Mở tab trình duyệt mới"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div>
+    <div class="web-head">
+      <div class="web-nav row">
+        <button id="wback" class="web-icon-btn" title="Lùi"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <button id="wfwd" class="web-icon-btn" title="Tới"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        <button id="wre" class="web-icon-btn" title="Tải lại"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+        <div class="web-url-wrap">
+          <i class="fa-solid fa-globe web-url-ico" aria-hidden="true"></i>
+          <input id="url" type="text" spellcheck="false" placeholder="localhost:3000">
+        </div>
+      </div>
+      <div class="web-actions row">
+        <button id="wshot" title="Chụp màn hình web gửi vào chat"><i class="fa-solid fa-camera" aria-hidden="true"></i></button>
+        <button id="wel" title="Chọn phần tử trên trang gửi vào chat"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>
+        <button id="wdev" title="Mở DevTools"><i class="fa-solid fa-code" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+<footer class="statusbar" id="statusbar">
+  <span id="sb-left"></span>
+  <span id="sb-right"></span>
+</footer>
+<div id="toast"></div><div id="queue"></div>
+<dialog id="rdlg">
+  <div class="rdlg-head">
+    <h2><i class="fa-brands fa-telegram" aria-hidden="true"></i> Điều khiển từ xa (Telegram)</h2>
+    <p>Gửi lệnh, xem màn hình terminal và duyệt việc trực tiếp từ điện thoại.</p>
+  </div>
+  <p id="rinfo" class="rdlg-status"></p>
+  <label>Token bot Telegram (lấy từ @BotFather)<input id="rtoken" type="password" placeholder="123456:ABC-DEF..." autocomplete="off"></label>
+  <div class="rdlg-actions">
+    <button type="button" class="go" id="ron"><i class="fa-solid fa-power-off" aria-hidden="true"></i> Bật</button>
+    <button type="button" id="roff"><i class="fa-solid fa-ban" aria-hidden="true"></i> Tắt</button>
+    <button type="button" id="rclose">Đóng</button>
+  </div>
+</dialog>
+<dialog id="wdlg">
+  <div class="wdlg-head">
+    <div>
+      <h2><i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i> Điều phối &amp; Giao việc theo phòng ban</h2>
+      <p>Chọn từng khung chat cho từng vai trò — @tên trong Rule tự động cập nhật khi bạn thêm, đổi chọn hoặc đổi tên agent.</p>
+    </div>
+    <div class="wdlg-head-actions">
+      <button type="button" id="wadd-agent" title="Tạo thêm khung chat agent mới"><i class="fa-solid fa-plus" aria-hidden="true"></i> Thêm agent</button>
+      <button type="button" id="wx" class="icon-btn" title="Đóng"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="wdlg-tabs" role="tablist">
+    <button type="button" id="wtab-direct" class="wtab active" role="tab" aria-selected="true"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Giao riêng từng agent</button>
+    <button type="button" id="wtab-plan" class="wtab" role="tab" aria-selected="false"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> Giao qua Plan &amp; Rule</button>
+  </div>
+  <div id="wpane-direct" class="wdlg-pane">
+    <div class="direct-hint"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Nhập việc riêng cho từng agent — chỉ gửi đúng nội dung của từng ô (không kèm toàn bộ Rule), bấm <code>Ctrl+Enter</code> để gửi nhanh 1 ô.</div>
+    <div id="wdirect-list" class="direct-grid"></div>
+  </div>
+  <div id="wpane-plan" class="wdlg-pane" hidden>
+    <div class="wdlg-body">
+      <div class="wdlg-col wdlg-left">
+        <label class="wdlg-field">
+          <span class="wdlg-label"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Việc cần làm</span>
+          <textarea id="wjob" rows="4" placeholder="Mô tả yêu cầu tính năng hoặc công việc cần giao cho Plan chia việc..."></textarea>
+        </label>
+        <div class="role-section">
+          <div class="role-box" data-role="plan">
+            <div class="role-head"><span><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> Lên kế hoạch (Plan)</span><small>Chọn 1 khung chat</small></div>
+            <div class="role-chips" id="wplan-chips"></div>
+          </div>
+          <div class="role-box" data-role="backend">
+            <div class="role-head"><span><i class="fa-solid fa-server" aria-hidden="true"></i> Code Backend</span><small>Chọn 1 hoặc nhiều</small></div>
+            <div class="role-chips" id="wbe-chips"></div>
+          </div>
+          <div class="role-box" data-role="frontend">
+            <div class="role-head"><span><i class="fa-solid fa-palette" aria-hidden="true"></i> Code Frontend / UI</span><small>Chọn 1 hoặc nhiều</small></div>
+            <div class="role-chips" id="wfe-chips"></div>
+          </div>
+          <div class="role-box" data-role="review">
+            <div class="role-head"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Review Code / UI UX &amp; Logic</span><small>Chọn 1 hoặc nhiều</small></div>
+            <div class="role-chips" id="wrev-chips"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wdlg-col wdlg-right">
+        <div class="wdlg-field">
+          <div class="wdlg-rule-head">
+            <span class="wdlg-label"><i class="fa-solid fa-scroll" aria-hidden="true"></i> Rule cho cửa sổ lên kế hoạch <code>{agents}</code> <code>{outbox}</code></span>
+            <button type="button" id="wregen" title="Tạo lại mẫu Rule chuẩn theo đúng phân công bên trái"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Tạo mẫu theo phân công</button>
+          </div>
+          <textarea id="wrule" rows="13" spellcheck="false"></textarea>
+        </div>
+        <div class="wdlg-field">
+          <div class="wdlg-rule-head">
+            <span class="wdlg-label"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Lời nhắn gửi cửa sổ nhận việc <code>{file}</code> <code>{from}</code> <code>{outbox}</code></span>
+          </div>
+          <textarea id="wreply" rows="7" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wdlg-foot">
+    <div id="wfoot-direct" class="wdlg-foot-mode">
+      <div class="wdlg-foot-left">
+        <div class="wdlg-foot-checks">
+          <label class="wdlg-sync"><input type="checkbox" id="wreport-plan"> Kèm nhắc báo kết quả về @plan</label>
+          <label class="wdlg-sync"><input type="checkbox" id="wdirect-auto-review" checked> Tự gửi Review khi tất cả ban Code xong</label>
+        </div>
+        <span id="wdirect-summary"></span>
+      </div>
+      <div class="wdlg-foot-actions">
+        <button type="button" class="go" id="wsend-all"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Gửi các ô đã nhập</button>
+      </div>
+    </div>
+    <div id="wfoot-plan" class="wdlg-foot-mode" hidden>
+      <div class="wdlg-foot-left">
+        <div class="wdlg-foot-checks">
+          <label class="wdlg-sync"><input type="checkbox" id="wsync" checked> Tự cập nhật @tên trong Rule khi đổi phân công</label>
+          <label class="wdlg-sync"><input type="checkbox" id="wrule-once" checked> Chỉ gửi Rule 1 lần/phiên (tiết kiệm token)</label>
+          <label class="wdlg-sync"><input type="checkbox" id="wauto-review" checked> Tự gửi Review khi tất cả ban Code xong</label>
+        </div>
+        <span id="wsummary"></span>
+      </div>
+      <div class="wdlg-foot-actions">
+        <button type="button" id="wsave"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Lưu rule</button>
+        <button type="button" class="go" id="wgo"><i class="fa-solid fa-rocket" aria-hidden="true"></i> Giao lên kế hoạch</button>
+      </div>
+    </div>
+    <button type="button" id="wclose">Đóng</button>
+  </div>
+</dialog>
+<dialog id="tdlg">
+  <label>Tên tab<input id="tname" placeholder="Tên dự án..."></label>
+  <label>Thư mục dự án
+    <div class="path-row">
+      <input id="tcwd" spellcheck="false" placeholder="Dán đường dẫn hoặc chọn thư mục...">
+      <button type="button" id="tpaste" class="path-btn" title="Dán đường dẫn từ clipboard"><i class="fa-regular fa-paste" aria-hidden="true"></i></button>
+      <button type="button" id="tpick" class="path-btn" title="Mở chọn thư mục dự án"><i class="fa-regular fa-folder-open" aria-hidden="true"></i></button>
+    </div>
+  </label>
+  <label id="copyrow" class="chk-row"><input type="checkbox" id="tcopy" checked> <span>Sao chép các terminal của tab hiện tại</span></label>
+  <div class="dlg-actions">
+    <button class="go" id="tok">Lưu</button>
+    <button id="tdel">Xóa tab</button>
+    <button id="tcancel">Hủy</button>
+  </div>
+</dialog>
+<dialog id="dlg">
+<label>Tên cửa sổ<input id="name"></label>
+<label>Mẫu<select id="preset"><option value="">Terminal trống</option><option value="claude">Claude Code</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select></label>
+<label>Thư mục làm việc (để trống là dùng thư mục của tab)<input id="cwd"></label>
+<label>Lệnh tự chạy khi mở (mỗi dòng một lệnh)<textarea id="cmd" rows="4"></textarea></label>
+<label>Vai trò trong Giao việc<select id="role"><option value="">Không gắn</option><option value="plan">Lên kế hoạch (Plan)</option><option value="backend">Code Backend</option><option value="frontend">Code Frontend / UI</option><option value="review">Review Code / UI UX &amp; Logic</option></select></label>
+<label>Màu nhận diện<input type="color" id="color"></label>
+<button class="go" id="ok">Lưu</button> <button id="cancel">Hủy</button>
+</dialog>
+<script src="vendor/xterm.js"></script>
+<script src="vendor/addon-fit.js"></script>
+<script src="app.js"></script>
+</html>
