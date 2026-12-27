@@ -129,31 +129,69 @@ function side(){
       el('button',{textContent:t.name,onclick:()=>{if(main.classList.contains('max'))big(t);ui[t.id].box.scrollIntoView();ui[t.id].term.focus()}}));
   }));
 
-  const planChip=el('button',{className:'qchip',title:'Bấm để chèn @plan (giao lên '+flow().planner+' rồi tự chia việc theo rule)',onclick:()=>{
-    const m=$('#msg');
-    if(!PLAN_RE.test(m.value))m.value='@plan '+m.value.trimStart();
-    opts=[];$('#sug').replaceChildren();$('#quick-agents').hidden=false;
-    m.focus();m.selectionStart=m.selectionEnd=m.value.length;updateTo();
-  }},ico('fa-solid fa-puzzle-piece'),'@plan');
-  $('#quick-agents').replaceChildren(planChip,...curTerms.map(t=>{
-    const dot=el('span',{className:'dot'});dot.style.background=t.color;
-    return el('button',{className:'qchip'+(t.sel?' on':''),title:'Bấm để chọn hoặc bỏ chọn @'+t.name,onclick:()=>{t.sel=!t.sel;side();save()}},dot,'@'+t.name);
-  }));
+  const renderAgentPicker=()=>{
+    const terms=here(),sel=terms.filter(t=>t.sel),isPlan=PLAN_RE.test($('#msg')?.value||'');
+    const trigKids=[];
+    if(isPlan){
+      trigKids.push(ico('fa-solid fa-puzzle-piece'),el('span',{className:'ap-main',textContent:'@plan'}),el('span',{className:'ap-sub',textContent:flow().planner}));
+    }else if(sel.length===1){
+      const d=el('span',{className:'dot'});d.style.background=sel[0].color;
+      trigKids.push(d,el('span',{className:'ap-main',textContent:sel[0].name}));
+    }else if(sel.length>1){
+      const d=el('span',{className:'dot'});d.style.background=sel[0].color;
+      trigKids.push(d,el('span',{className:'ap-main',textContent:sel[0].name}),el('span',{className:'ap-sub',textContent:'+'+(sel.length-1)}));
+    }else{
+      trigKids.push(ico('fa-solid fa-terminal'),el('span',{className:'ap-sub',textContent:'Chọn terminal'}));
+    }
+    trigKids.push(ico('fa-solid fa-chevron-down ap-chev'));
+
+    const trig=el('button',{type:'button',className:'agent-drop-btn'+(agentMenuOpen?' open':''),title:'Chọn terminal nhận lệnh',onclick:e=>{
+      e.stopPropagation();agentMenuOpen=!agentMenuOpen;renderAgentPicker();
+    }},...trigKids);
+
+    const menu=el('div',{className:'agent-menu',hidden:!agentMenuOpen,onclick:e=>e.stopPropagation()},
+      el('button',{type:'button',className:'am-item'+(isPlan?' on':''),onclick:()=>{
+        const m=$('#msg');
+        if(!PLAN_RE.test(m.value))m.value='@plan '+m.value.trimStart();
+        opts=[];$('#sug').replaceChildren();agentMenuOpen=false;
+        m.focus();m.selectionStart=m.selectionEnd=m.value.length;updateTo();renderAgentPicker();
+      }},ico('fa-solid fa-puzzle-piece'),el('span',{className:'am-name',textContent:'@plan'}),el('span',{className:'am-meta',textContent:flow().planner})),
+      el('div',{className:'am-sep'}),
+      ...terms.map(t=>{
+        const d=el('span',{className:'dot'});d.style.background=t.color;
+        return el('button',{type:'button',className:'am-item'+(t.sel?' on':''),onclick:()=>{
+          t.sel=!t.sel;side();save();
+        }},d,el('span',{className:'am-name',textContent:t.name}),...(t.sel?[ico('fa-solid fa-check am-chk')]:[]));
+      }),
+      el('div',{className:'am-foot'},
+        el('button',{type:'button',textContent:'Tất cả',onclick:()=>{terms.forEach(t=>t.sel=true);side();save()}}),
+        el('button',{type:'button',textContent:'Bỏ chọn',onclick:()=>{terms.forEach(t=>t.sel=false);side();save()}})
+      )
+    );
+    $('#quick-agents').replaceChildren(trig,menu);
+  };
+  window._renderAgentPicker=renderAgentPicker;
+  renderAgentPicker();
 
   cfg.terms.forEach(t=>{const u=ui[t.id];if(!u)return;u.box.hidden=t.tab!==cfg.active;u.box.classList.toggle('sel',t.sel);u.title.textContent=t.name;u.title.style.color=t.color;u.dot.style.background=t.color});
   updateTo();
   updateStatusBar();
   renderWebTabs();
 }
+let agentMenuOpen=false;
+document.addEventListener('click',()=>{if(agentMenuOpen){agentMenuOpen=false;window._renderAgentPicker?.()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&agentMenuOpen){agentMenuOpen=false;window._renderAgentPicker?.()}});
 function updateTo(){
   const raw=$('#msg')?.value||'';
   if(PLAN_RE.test(raw)){
     seedRolesIfEmpty();
     $('#to').textContent='Giao lên kế hoạch (@plan → '+flow().planner+') rồi chia việc theo rule';
+    window._renderAgentPicker?.();
     return;
   }
   const names=here().filter(t=>t.sel).map(t=>t.name);
-  $('#to').textContent=names.length?'Gửi đến: '+names.join(', '):'Gõ @plan để giao theo rule, @tên hoặc bấm chip @Agent ở trên';
+  $('#to').textContent=names.length?'Gửi đến: '+names.join(', '):'Gõ @plan để giao theo rule, @tên hoặc bấm chọn terminal';
+  window._renderAgentPicker?.();
 }
 function big(t){
   Object.values(ui).forEach(u=>u.box.classList.remove('big'));
@@ -376,7 +414,7 @@ async function build(t){
   const box=el('section',{},bar,host);
   box.dataset.tid=t.id;
   box.style.width=t.w+'px';box.style.height=t.h+'px';main.append(box);
-  const term=new Terminal({fontSize:t.font,fontFamily:'"Cascadia Mono",Consolas,monospace',cursorBlink:true,theme:{background:'#0c0f14',foreground:'#dce4f0',cursor:'#94a3b8',selectionBackground:'rgba(148,163,184,0.25)'}});
+  const term=new Terminal({fontSize:t.font,fontFamily:'"Cascadia Mono",Consolas,monospace',cursorBlink:true,theme:{background:'#0c0c0d',foreground:'#ececef',cursor:'#e4e4e7',selectionBackground:'rgba(255,255,255,0.2)'}});
   const fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open(host);fit.fit();
   ui[t.id]={box,title,dot,term,gen:0,chain:Promise.resolve()};
   term.attachCustomKeyEventHandler(e=>!(e.ctrlKey&&(e.code==='KeyV'||(e.code==='KeyC'&&term.hasSelection()))));

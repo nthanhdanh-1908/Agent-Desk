@@ -1,30 +1,30 @@
 /* ==========================================================================
-   AgentDesk — Nordic Slate (Theme 03: Linear / Zed inspired)
-   Cool neutral slate, hairline borders, compact rounded modules, icon-first.
+   AgentDesk — Antigravity Obsidian Dark
+   Pure neutral charcoal, double-bezel rounded composer, circular send CTA.
    ========================================================================== */
 
 :root {
-  --bg: #0e1116;
-  --side: #13171f;
-  --card: #191e28;
-  --elev: #212836;
-  --active: #273041;
-  --ink: #e2e8f0;
-  --dim: #8b95a6;
-  --muted: #64748b;
-  --line: #1e2430;
-  --line-strong: #2f394c;
-  --accent: #dce4f0;
-  --accent-ink: #0e1116;
-  --accent-hover: #f1f5f9;
-  --accent-soft: rgba(148, 163, 184, 0.14);
-  --term: #0c0f14;
+  --bg: #0e0e10;
+  --side: #141416;
+  --card: #1c1c1e;
+  --elev: #252528;
+  --active: #2c2c30;
+  --ink: #ececef;
+  --dim: #9a9aa0;
+  --muted: #6c6c73;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --accent: #f4f4f5;
+  --accent-ink: #111113;
+  --accent-hover: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --term: #0c0c0d;
   --ok: #5ea882;
   --warn: #c49a5a;
   --err: #c96b6b;
   --r-sm: 8px;
-  --r-md: 11px;
-  --r-lg: 14px;
+  --r-md: 12px;
+  --r-lg: 16px;
 }
 
 * { box-sizing: border-box; }
@@ -544,75 +544,173 @@ section.resizing .size-badge { opacity: 1; }
 .splitter:hover::after, .splitter:focus-visible::after, .splitter.dragging::after { background: var(--line-strong); }
 .splitter:focus-visible { outline: none; }
 
-/* Docked IDE Composer */
+/* Docked Antigravity-Style Composer */
 .composer {
   flex: none;
-  background: var(--side);
-  border-top: 1px solid var(--line);
-  padding: 8px 10px;
+  background: var(--bg);
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.composer-box {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 20px;
+  padding: 11px 11px 9px 15px;
+  box-shadow: 0 0 0 3px #131315, 0 0 0 4px rgba(255, 255, 255, 0.055);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-#quick-agents { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-#quick-agents:empty, #quick-agents[hidden], #quick-agents:has(+ #sug:not(:empty)) { display: none; }
+.composer-box:focus-within {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 3px #131315, 0 0 0 4px rgba(255, 255, 255, 0.09);
+}
 
-.qchip {
-  background: var(--bg);
-  border: 1px solid var(--line);
-  color: var(--dim);
-  padding: 2px 8px;
+.composer-box textarea {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 2px 4px 4px 0;
+  resize: none;
+  outline: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.composer-box textarea::placeholder { color: #8e8e94; }
+
+.composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.composer-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+}
+
+.composer-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+#quick-agents { position: relative; display: inline-flex; align-items: center; min-width: 0; }
+#quick-agents:empty, #quick-agents[hidden] { display: none; }
+
+.agent-drop-btn {
+  height: 30px;
+  padding: 0 10px;
+  gap: 7px;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 99px;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.agent-drop-btn:hover,
+.agent-drop-btn.open {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.agent-drop-btn i { font-size: 11.5px; color: var(--dim); }
+.agent-drop-btn .ap-main { color: var(--ink); font-weight: 500; }
+.agent-drop-btn .ap-sub { color: #8e8e94; font-weight: 400; }
+.agent-drop-btn .ap-chev { font-size: 9.5px; color: #8e8e94; margin-left: 1px; transition: transform 140ms ease; }
+.agent-drop-btn.open .ap-chev { transform: rotate(180deg); }
+
+.agent-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  min-width: 224px;
+  max-width: 280px;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #1c1c1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+}
+
+.agent-menu[hidden] { display: none; }
+
+.am-item {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 7px 9px;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.am-item:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
+.am-item.on { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.am-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.am-meta { font-size: 11px; color: var(--muted); flex: none; }
+.am-chk { font-size: 11px; color: #f4f4f5; flex: none; }
+.am-sep { height: 1px; background: rgba(255, 255, 255, 0.08); margin: 3px 4px; }
+
+.am-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 4px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.am-foot button {
+  flex: 1;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
   font-size: 11px;
   font-weight: 500;
 }
 
-.qchip:hover { color: var(--ink); border-color: var(--line-strong); }
-.qchip.on { background: var(--active); border-color: var(--line-strong); color: var(--ink); font-weight: 600; }
-
-.composer-box {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  padding: 6px 6px 6px 10px;
-  transition: border-color 140ms ease;
-}
-
-.composer-box:focus-within { border-color: var(--line-strong); }
-
-.composer-box textarea {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 4px 0;
-  resize: none;
-  outline: 0;
-  color: var(--ink);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
-.composer-box textarea::placeholder { color: var(--muted); }
-
-.composer-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
+.am-foot button:hover { background: rgba(255, 255, 255, 0.06); color: var(--ink); }
 
 #sug, #atts { display: flex; gap: 5px; flex-wrap: wrap; }
-#sug button { padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+#sug button { padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 500; }
 #sug:empty, #atts:empty { display: none; }
-#atts button { font-size: 11.5px; padding: 3px 8px; }
+#atts { padding-bottom: 4px; }
+#atts button { font-size: 11.5px; padding: 3px 8px; border-radius: 99px; }
 #atts button i { font-size: 10.5px; opacity: 0.75; }
-#atts img { height: 50px; vertical-align: middle; border-radius: 6px; }
+#atts img { height: 48px; vertical-align: middle; border-radius: 8px; }
 
 .row { display: flex; gap: 6px; align-items: center; }
 #to { display: none; }
@@ -621,21 +719,29 @@ section.resizing .size-badge { opacity: 1; }
   width: 30px;
   height: 30px;
   padding: 0;
+  flex: none;
   background: transparent;
-  border-color: transparent;
-  color: var(--dim);
-  border-radius: var(--r-sm);
+  border: 0;
+  color: #a1a1aa;
+  border-radius: 50%;
 }
 
-#clip:hover { background: var(--elev); border-color: var(--line); color: var(--ink); }
+#clip:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+#clip i { font-size: 13.5px; }
 
 #send {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 0;
-  font-size: 12px;
-  border-radius: var(--r-sm);
+  flex: none;
+  font-size: 13.5px;
+  border-radius: 50%;
+  background: #f4f4f5;
+  border-color: #f4f4f5;
+  color: #111113;
 }
+
+#send:hover { background: #ffffff; border-color: #ffffff; color: #000000; }
 
 /* Right Files Explorer + Syntax Editor */
 aside[hidden], #files[hidden], #web[hidden], .splitter[hidden] { display: none; }

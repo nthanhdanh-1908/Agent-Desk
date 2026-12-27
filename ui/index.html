@@ -29,14 +29,18 @@
   <div class="right">
     <main></main>
     <div class="composer">
-      <div id="quick-agents"></div>
       <div id="sug"></div>
-      <div id="atts"></div>
       <div class="composer-box">
-        <textarea id="msg" rows="2" placeholder="Gõ @ để chọn agent, Enter để gửi..."></textarea>
-        <div class="composer-actions">
-          <button id="clip" title="Gắn tệp hoặc ảnh (Ctrl+V)"><i class="fa-solid fa-paperclip" aria-hidden="true"></i></button>
-          <button class="go" id="send" title="Gửi lệnh (Enter)"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+        <div id="atts"></div>
+        <textarea id="msg" rows="2" placeholder="Nhập lệnh, gõ @ để chọn agent..."></textarea>
+        <div class="composer-bar">
+          <div class="composer-left">
+            <button id="clip" title="Gắn tệp hoặc ảnh (Ctrl+V)"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <div id="quick-agents"></div>
+          </div>
+          <div class="composer-right">
+            <button class="go" id="send" title="Gửi lệnh (Enter)"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+          </div>
         </div>
       </div>
       <span id="to" hidden></span>
