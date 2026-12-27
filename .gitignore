@@ -4,3 +4,8 @@ build/
 dist/
 *.spec
 error.log
+.agentdesk/
+.agentdesk-images/
+# Legacy data awaiting migration
+.agentdeck/
+.agentdeck-images/

@@ -1,6 +1,6 @@
-# Hướng Dẫn Sử Dụng Phần Mềm Agent Desk
+# Hướng Dẫn Sử Dụng Phần Mềm AgentDesk
 
-Tài liệu này hướng dẫn chi tiết toàn bộ bố cục giao diện, chức năng của từng thành phần, từng nút bấm, phím tắt và quy trình vận hành thực tế của **Agent Desk**.
+Tài liệu này hướng dẫn chi tiết toàn bộ bố cục giao diện, chức năng của từng thành phần, từng nút bấm, phím tắt và quy trình vận hành thực tế của **AgentDesk**.
 
 ---
 
@@ -24,13 +24,13 @@ Tài liệu này hướng dẫn chi tiết toàn bộ bố cục giao diện, ch
 ## 1. Cách mở phần mềm & Cấu trúc tổng quan
 
 ### Cách khởi chạy
-- **Cách 1 (Khuyên dùng):** Mở shortcut **`Agent Desk.lnk`** (đã gắn sẵn biểu tượng, chạy nền sạch không hiện cửa sổ CMD đen).
+- **Cách 1 (Khuyên dùng):** Mở shortcut **`AgentDesk.lnk`** (đã gắn sẵn biểu tượng, chạy nền sạch không hiện cửa sổ CMD đen).
 - **Cách 2:** Chạy file **`run.bat`** trong thư mục dự án `AgentDesk`.
 
 ### Bố cục giao diện IDE (6 vùng chính)
 ```text
 ┌────────────────────────────────────────────────────────────────────────────┐
-│ [Logo Agent Desk]  [Tab Dự án 1 ✎] [+ Tab]    [Tự gửi][Giao việc][Từ xa]..│  ← 1. Thanh trên (Top Bar)
+│ [Logo AgentDesk]  [Tab Dự án 1 ✎] [+ Tab]    [Tự gửi][Giao việc][Từ xa]..│  ← 1. Thanh trên (Top Bar)
 ├──┬───────────────┬─────────────────────────────────────┬───────────────────┤
 │R │ AGENTS (N)    │                                     │ [Tab web / Tệp]   │
 │a │ [+ Terminal]  │   Khu vực các khung Terminal        │                   │  ← 5. Khung phải
@@ -52,7 +52,7 @@ Tài liệu này hướng dẫn chi tiết toàn bộ bố cục giao diện, ch
 
 | Thành phần / Nút bấm | Biểu tượng | Chức năng chi tiết |
 | :--- | :---: | :--- |
-| **Logo & Tên `Agent Desk`** | Logo SVG | Nhận diện ứng dụng. |
+| **Logo & Tên `AgentDesk`** | Logo SVG | Nhận diện ứng dụng. |
 | **Các Tab dự án** | Tên tab + `✎` | Chuyển nhanh giữa các dự án khác nhau. **Bấm vào tab đang mở** (có biểu tượng bút `✎`) để mở hộp thoại **Sửa Tab**: đổi tên tab, đặt **Thư mục dự án**, hoặc bấm **Xóa tab** (tự đóng toàn bộ terminal và tab trình duyệt của dự án đó). |
 | **`+ Tab`** | `+` | Tạo tab dự án mới. Có tùy chọn tick **Sao chép các terminal của tab hiện tại** để nhân bản nhanh bộ agent sang dự án mới. |
 | **`Tự gửi` / `Chờ duyệt`** | `⚡` / `✋` | Chuyển đổi chế độ điều phối tự động:<br>• **`⚡ Tự gửi`**: Khi có file `.md` mới trong thư mục giao việc, phần mềm tự động gửi thẳng cho agent tương ứng.<br>• **`✋ Chờ duyệt`**: Mọi nhiệm vụ tự động sẽ hiện thành thẻ xem trước ở góc dưới màn hình (và gửi nút duyệt qua Telegram nếu bật) để bạn bấm **Duyệt gửi** hoặc **Bỏ việc này**. |
@@ -266,13 +266,13 @@ Bấm nút **`Từ xa`** trên Top Bar hoặc icon Telegram ở Activity Rail đ
 - **Bên phải:** Số lượng terminal trong tab, trạng thái chế độ `Tự gửi: Bật` / `Tự gửi: Chờ duyệt`, và trạng thái `Tắt tiếng` (nếu đang tắt thông báo).
 
 ### Nơi lưu trữ cấu hình & dữ liệu
-- **Cấu hình ứng dụng:** `%APPDATA%\AgentDeck\terminals.json` (lưu tab, danh sách terminal, vị trí/kích thước, vai trò, Rule, độ rộng các khung, tab trình duyệt).
-- **Cấu hình Telegram:** `%APPDATA%\AgentDeck\telegram.json`.
-- **Hồ sơ trình duyệt nhúng:** `%APPDATA%\AgentDeck\browser\`.
+- **Cấu hình ứng dụng:** `%APPDATA%\AgentDesk\terminals.json` (lưu tab, danh sách terminal, vị trí/kích thước, vai trò, Rule, độ rộng các khung, tab trình duyệt).
+- **Cấu hình Telegram:** `%APPDATA%\AgentDesk\telegram.json`.
+- **Hồ sơ trình duyệt nhúng:** `%APPDATA%\AgentDesk\browser\`.
 - **Thư mục điều phối trong từng dự án:**
-  - `<Thư mục dự án>\.agentdeck\giao-viec\`: Chứa các file `.md` nhiệm vụ chờ giao (có sẵn `.gitignore` để không rác Git).
-  - `<Thư mục dự án>\.agentdeck\da-gui\`: Lưu lịch sử các file `.md` đã được giao đi.
-  - `<Thư mục dự án>\.agentdeck-images\`: Lưu ảnh chụp màn hình / ảnh dán vào chat (có sẵn `.gitignore`).
+  - `<Thư mục dự án>\.agentdesk\giao-viec\`: Chứa các file `.md` nhiệm vụ chờ giao (có sẵn `.gitignore` để không rác Git).
+  - `<Thư mục dự án>\.agentdesk\da-gui\`: Lưu lịch sử các file `.md` đã được giao đi.
+  - `<Thư mục dự án>\.agentdesk-images\`: Lưu ảnh chụp màn hình / ảnh dán vào chat (có sẵn `.gitignore`).
 
 ---
 

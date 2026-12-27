@@ -4,18 +4,19 @@ import webview
 from webview.dom import DOMEventHandler
 from winpty import PtyProcess
 from browser import Browser
+from agentdesk_paths import data_dir
 from remote import Remote
 from sync import sync as sync_project
 
 BASE = Path(__file__).resolve().parent
-DATA = Path(os.environ.get("APPDATA", str(Path.home()))) / "AgentDeck"
+DATA = data_dir(os.environ.get("APPDATA", str(Path.home())), "AgentDesk")
 CFG = DATA / "terminals.json"
 LOCK, SAVE_LOCK = threading.Lock(), threading.Lock()
 if sys.stderr is None:
     sys.stdout = sys.stderr = open(BASE / "error.log", "w", encoding="utf-8")
 ENV = dict(os.environ, TERM="xterm-256color", COLORTERM="truecolor")
 
-SKIP = {".git", "node_modules", ".next", "dist", "build", "__pycache__", ".venv", "venv", ".agentdeck-images", "target"}
+SKIP = {".git", "node_modules", ".next", "dist", "build", "__pycache__", ".venv", "venv", ".agentdesk-images", "target"}
 TOAST = r"""
 [Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom.XmlDocument,ContentType=WindowsRuntime] | Out-Null
 [Windows.UI.Notifications.ToastNotificationManager,Windows.UI.Notifications,ContentType=WindowsRuntime] | Out-Null
@@ -33,25 +34,49 @@ class Api:
         subprocess.Popen(["powershell", "-NoProfile", "-Command", TOAST], creationflags=subprocess.CREATE_NO_WINDOW,
                          env=dict(os.environ, AD_TITLE=title, AD_BODY=body))
 
+    @staticmethod
+    def _git_exclude(root, pattern):
+        try:
+            git_dir = Path(root) / ".git"
+            if git_dir.is_file():
+                m = re.match(r"^gitdir:\s*(.+)$", git_dir.read_text(encoding="utf-8", errors="replace").strip())
+                if not m:
+                    return
+                git_dir = (Path(root) / m.group(1).strip()).resolve()
+            if not git_dir.is_dir():
+                return
+            exclude = git_dir / "info" / "exclude"
+            exclude.parent.mkdir(parents=True, exist_ok=True)
+            existing = exclude.read_text(encoding="utf-8", errors="replace").splitlines() if exclude.exists() else []
+            if pattern not in [line.strip() for line in existing]:
+                with exclude.open("a", encoding="utf-8") as f:
+                    if existing and existing[-1] != "":
+                        f.write("\n")
+                    f.write(pattern + "\n")
+        except OSError:
+            pass
+
     def save_image(self, data, ext, root):
         inside = bool(root) and os.path.isdir(root)
-        folder = Path(root) / ".agentdeck-images" if inside else DATA / "images"
+        folder = data_dir(root, ".agentdesk-images") if inside else DATA / "images"
         folder.mkdir(parents=True, exist_ok=True)
         if inside:
             (folder / ".gitignore").write_text("*")
+            self._git_exclude(root, ".agentdesk-images/")
         path = folder / f"anh-{time.strftime('%H%M%S')}-{uuid.uuid4().hex[:4]}.{re.sub(r'[^a-z]', '', ext) or 'png'}"
         path.write_bytes(base64.b64decode(data))
         return str(path)
 
     def outbox(self, root):
-        box = Path(root) / ".agentdeck"
+        box = data_dir(root, ".agentdesk")
         (box / "giao-viec").mkdir(parents=True, exist_ok=True)
         (box / ".gitignore").write_text("*")
+        self._git_exclude(root, ".agentdesk/")
         return str(box / "giao-viec")
 
     def tasks(self, root):
         found = []
-        for file in sorted(Path(root, ".agentdeck", "giao-viec").glob("*.md")):
+        for file in sorted((data_dir(root, ".agentdesk") / "giao-viec").glob("*.md")):
             try:
                 changed = file.stat().st_mtime
                 if changed < self._since or time.time() - changed < 3:
@@ -127,6 +152,34 @@ class Api:
         dialog_type = getattr(webview.FileDialog, "FOLDER", getattr(webview, "FOLDER_DIALOG", 20))
         found = self._window.create_file_dialog(dialog_type, directory=start)
         return found[0] if found else ""
+
+    def read_clipboard(self):
+        user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+        user32.OpenClipboard.argtypes = [ctypes.c_void_p]
+        user32.OpenClipboard.restype = ctypes.c_bool
+        user32.GetClipboardData.argtypes = [ctypes.c_uint]
+        user32.GetClipboardData.restype = ctypes.c_void_p
+        user32.CloseClipboard.argtypes = []
+        user32.CloseClipboard.restype = ctypes.c_bool
+        kernel32.GlobalLock.argtypes = [ctypes.c_void_p]
+        kernel32.GlobalLock.restype = ctypes.c_void_p
+        kernel32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+        kernel32.GlobalUnlock.restype = ctypes.c_bool
+        if not user32.OpenClipboard(None):
+            return ""
+        try:
+            handle = user32.GetClipboardData(13)
+            if not handle:
+                return ""
+            ptr = kernel32.GlobalLock(handle)
+            if not ptr:
+                return ""
+            try:
+                return ctypes.wstring_at(ptr)
+            finally:
+                kernel32.GlobalUnlock(handle)
+        finally:
+            user32.CloseClipboard()
 
     def list_dir(self, path):
         folder = Path(path) if path and os.path.isdir(path) else Path.home()
@@ -336,7 +389,7 @@ if __name__ == "__main__":
     except Exception:
         pass
     api = Api()
-    api._window = webview.create_window("Agent Desk", str(BASE / "ui" / "index.html"), js_api=api,
+    api._window = webview.create_window("AgentDesk", str(BASE / "ui" / "index.html"), js_api=api,
                           width=1360, height=880, background_color="#faf9f5")
 
     api._browser.window = api._window

@@ -1,10 +1,11 @@
-"""Agent Desk không giao diện cho VPS Linux: CLI chạy trong tmux, điều khiển qua Telegram."""
+"""AgentDesk không giao diện cho VPS Linux: CLI chạy trong tmux, điều khiển qua Telegram."""
 import json, queue, re, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from remote import Remote
+from agentdesk_paths import data_dir
 
 CONFIG = HERE / "config.json"
 if not CONFIG.exists():
@@ -16,7 +17,7 @@ if not CONFIG.exists():
     sys.exit(f"Đã tạo {CONFIG}. Sửa đường dẫn 'project' rồi chạy lại.")
 cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
 project = Path(cfg["project"]).expanduser()
-outbox = project / ".agentdeck" / "giao-viec"
+outbox = data_dir(project, ".agentdesk") / "giao-viec"
 remote = Remote(HERE / "telegram.json")
 armed, waiting, counter = {}, {}, [0, 0]  # counter: mã thẻ duyệt, số lần tự giao
 HELP = "/ds\n/plan Nội dung\n@Tên nội dung\n/xem Tên\n/phim Tên enter|esc|len|xuong|tab|ctrlc|y|n|0-9\n/reset Tên\n/auto | /duyet"
@@ -28,7 +29,7 @@ def tmux(*args, data=None):
 
 
 def session(name):
-    return "deck-" + re.sub(r"\W", "_", name)
+    return "agentdesk-" + re.sub(r"\W", "_", name)
 
 
 def pane(name):
@@ -52,8 +53,8 @@ def watch(name):
 
 def send(name, text):
     ensure(name)
-    tmux("load-buffer", "-b", "deck", "-", data=text)
-    tmux("paste-buffer", "-p", "-d", "-b", "deck", "-t", pane(name))
+    tmux("load-buffer", "-b", "agentdesk", "-", data=text)
+    tmux("paste-buffer", "-p", "-d", "-b", "agentdesk", "-t", pane(name))
     time.sleep(0.5)
     tmux("send-keys", "-t", pane(name), "Enter")
     watch(name)
@@ -108,6 +109,13 @@ def handle(text):
     if cmd == "/plan" and arg:
         outbox.mkdir(parents=True, exist_ok=True)
         (outbox.parent / ".gitignore").write_text("*")
+        exclude = project / ".git" / "info" / "exclude"
+        if (project / ".git").is_dir():
+            exclude.parent.mkdir(parents=True, exist_ok=True)
+            lines = exclude.read_text(encoding="utf-8", errors="replace").splitlines() if exclude.exists() else []
+            if ".agentdesk/" not in [ln.strip() for ln in lines]:
+                with exclude.open("a", encoding="utf-8") as f:
+                    f.write(("\n" if lines and lines[-1] != "" else "") + ".agentdesk/\n")
         counter[1] = 0
         agents = ", ".join("@" + n for n, c in cfg["windows"].items() if c and n != cfg["planner"])
         send(cfg["planner"], cfg["rule"].replace("{agents}", agents).replace("{outbox}", f'"{outbox}"') + "\n\nCông việc: " + arg)

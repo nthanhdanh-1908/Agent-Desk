@@ -14,7 +14,7 @@ def run(root, *args, check=True):
 def sync(root):
     url = run(root, "git", "remote", "get-url", "cloud", check=False).stdout.strip()
     if ":" not in url:
-        return "Chưa cấu hình cloud. Trong dự án chạy: git remote add cloud cloud-deck:projects/TenDuAn"
+        return "Chưa cấu hình cloud. Trong dự án chạy: git remote add cloud cloud-agentdesk:projects/TenDuAn"
     host, path = url.split(":", 1)
     ssh = lambda command: run(root, "ssh", "-o", "BatchMode=yes", host, command).stdout.strip()
     there = f"cd {shlex.quote(path)}"
@@ -24,6 +24,8 @@ def sync(root):
     new_files = run(root, "git", "ls-files", "--others", "--cached", "--exclude-standard").stdout.splitlines()
     if any(re.search(r"(^|/)\.env(?!\.example)[^/]*$", f) for f in new_files):
         return "Dừng lại: có tệp .env sẽ bị đẩy lên. Hãy thêm .env* vào .gitignore (và gỡ khỏi git nếu đã commit)."
+    if any(re.search(r"(^|/)\.agentde[sc]k(-images)?(/|$)", f, re.I) for f in new_files):
+        return "Dừng lại: có tệp điều phối .agentdesk sẽ bị đẩy lên Git. Hãy gỡ khỏi git (git rm -r --cached .agentdesk)."
     run(root, "git", "add", "-A")
     if run(root, "git", "diff", "--cached", "--quiet", check=False).returncode:
         run(root, "git", "commit", "-m", f"Đồng bộ từ máy tính {time.strftime('%d/%m %H:%M')}")

@@ -381,6 +381,7 @@ async function build(t){
   ui[t.id]={box,title,dot,term,gen:0,chain:Promise.resolve()};
   term.attachCustomKeyEventHandler(e=>!(e.ctrlKey&&(e.code==='KeyV'||(e.code==='KeyC'&&term.hasSelection()))));
   term.textarea.addEventListener('focus',()=>last=t.id);
+  host.addEventListener('contextmenu',e=>{if(e.shiftKey)return;e.preventDefault();last=t.id;term.focus();pasteFromClipboardTo({kind:'term',id:t.id,term})});
   term.onData(d=>{if(ui[t.id])ui[t.id].watch=null;type(t.id,d)});term.onBell(()=>done(t));
   term.onResize(s=>api.resize(t.id,s.rows,s.cols));
   attachTermDrag(box,bar,t,fit);
@@ -1440,6 +1441,38 @@ document.addEventListener('paste',e=>{
     reader.readAsDataURL(image);
   }
 },true);
+async function pasteFromClipboardTo(target){
+  const applyText=txt=>{
+    if(!txt)return false;
+    if(target.kind==='term'){target.term.paste(txt);return true}
+    const m=$('#msg');
+    const s=m.selectionStart??m.value.length,en=m.selectionEnd??m.value.length;
+    m.setRangeText(txt,s,en,'end');
+    cur=0;suggest();updateTo();m.focus();
+    return true;
+  };
+  if(navigator.clipboard?.read){
+    try{
+      const items=await navigator.clipboard.read();
+      for(const item of items){
+        const imgType=item.types.find(t=>t.startsWith('image/'));
+        if(imgType){
+          const blob=await item.getType(imgType);
+          const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
+          const p=await api.save_image(dataUrl.split(',')[1],imgType.split('/')[1],root());
+          if(target.kind==='term')target.term.paste('"'+p+'" ');
+          else{thumbs[p]=dataUrl;attach(p);$('#msg').focus()}
+          return;
+        }
+      }
+    }catch{}
+  }
+  let txt='';
+  try{if(navigator.clipboard?.readText)txt=await navigator.clipboard.readText()}catch{}
+  if(!txt&&api?.read_clipboard){try{txt=await api.read_clipboard()}catch{}}
+  if(!applyText(txt))toast('Clipboard đang trống');
+}
+$('#msg').addEventListener('contextmenu',e=>{if(e.shiftKey)return;e.preventDefault();$('#msg').focus();pasteFromClipboardTo({kind:'chat'})});
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey&&e.code==='KeyS')&&e.target===$('#code')){e.preventDefault();saveFile()}
   if(e.key==='/'&&!e.ctrlKey&&!e.target.closest('input,textarea,select,dialog')){e.preventDefault();$('#msg').focus()}
